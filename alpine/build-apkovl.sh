@@ -131,7 +131,11 @@ touch "$WORKDIR/etc/.default_boot_services"
 # means listing just the two parent packages is enough — apk's solver pulls
 # in dnsmasq-common (a hard dependency of dnsmasq) and both -openrc packages
 # automatically, same mechanism as openssh-server above.
-printf '%s\n' openssh-server hostapd dnsmasq > "$WORKDIR/etc/apk/world"
+# rsync has no init script (it's a plain CLI tool, no daemon), so it needs no
+# such install_if trick — just its shared-library dependency closure
+# (acl-libs, lz4-libs, popt, libxxhash; zlib/zstd-libs already present)
+# vendored in apks-extra/.
+printf '%s\n' openssh-server hostapd dnsmasq rsync > "$WORKDIR/etc/apk/world"
 
 # Trust key for this repo's own supplemental local package repo
 # (apks-extra/ — packages setup-disk needs that Alpine's own RPi tarball

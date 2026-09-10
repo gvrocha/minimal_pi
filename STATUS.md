@@ -25,6 +25,7 @@ Same bar as milestone 1 (one script, or laptop+Pi pair), extended so the Pi can 
 - Alpine headless flashing procedure (`alpine/flashing-base-alpine.md`), Pi 3B+, aarch64 tarball, direct-cable static IP.
 - `build-apkovl.sh` — first-boot SSH overlay, 4 real bugs found and fixed.
 - `build-answerfile.sh` + `offline-install-prep.sh` — full CLI automation of `setup-alpine`'s disk install, no internet needed (backed by vendored `apks-extra/` local repo, self-signed).
+- `rsync` — vendored into `apks-extra/` and added to `etc/apk/world` as of 2026-09-10, so it's installed by default on every flashed device, not just available on request. Its dependency closure (`acl-libs` — already vendored for milestone 2 — plus newly-added `lz4-libs`, `popt`, `libxxhash`; `zlib`/`zstd-libs` were already present on the base system) was resolved from the official `v3.21/main`/`community` `APKINDEX` and vendored alongside it. One real gotcha found along the way: the shared library `libxxhash.so.0` is **not** provided by the `xxhash` package (that's just the `xxh*sum` CLI tools) — it's provided by a separate `libxxhash` package, easy to miss since both exist in the same repo listing. Confirmed live on `minpi`: re-signed index installs `rsync` + full dependency closure fully offline, trusted (no `--allow-untrusted`), and `rsync --version` runs.
 
 ## Known gaps
 
